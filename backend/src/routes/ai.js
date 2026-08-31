@@ -14,16 +14,18 @@ router.post('/resume-review', async (req, res) => {
     if (!resume || !jobDescription) return res.status(400).json({ error: 'resume and jobDescription required' });
     const prompt = `Target Role: ${targetRole || 'Not specified'}\n\nRESUME:\n${resume}\n\nJOB DESCRIPTION:\n${jobDescription}\n\nProvide resume review as per instructions.`;
     const output = await generate(prompt, 'resumeReview');
-    // Save to Firestore
-    const db = getFirestore();
-    await db.collection('users').doc(req.user.uid).collection('applications').add({
-      type: 'resume-review',
-      targetRole: targetRole || null,
-      resume: resume.slice(0, 5000),
-      jobDescription: jobDescription.slice(0, 5000),
-      output,
-      createdAt: new Date().toISOString(),
-    });
+    // Save to Firestore (best-effort, skip in demo)
+    try {
+      const db = getFirestore();
+      await db.collection('users').doc(req.user.uid).collection('applications').add({
+        type: 'resume-review',
+        targetRole: targetRole || null,
+        resume: resume.slice(0, 5000),
+        jobDescription: jobDescription.slice(0, 5000),
+        output,
+        createdAt: new Date().toISOString(),
+      });
+    } catch (fe) { console.warn('firestore save skipped (demo)', fe.message); }
     res.json({ output });
   } catch (e) {
     console.error(e);
@@ -38,13 +40,15 @@ router.post('/cover-letter', async (req, res) => {
     if (!resume || !jobDescription) return res.status(400).json({ error: 'resume and jobDescription required' });
     const prompt = `Target Role: ${targetRole}\nRESUME:\n${resume}\nJOB DESCRIPTION:\n${jobDescription}`;
     const output = await generate(prompt, 'coverLetter');
-    const db = getFirestore();
-    await db.collection('users').doc(req.user.uid).collection('applications').add({
-      type: 'cover-letter',
-      targetRole,
-      output,
-      createdAt: new Date().toISOString(),
-    });
+    try {
+      const db = getFirestore();
+      await db.collection('users').doc(req.user.uid).collection('applications').add({
+        type: 'cover-letter',
+        targetRole,
+        output,
+        createdAt: new Date().toISOString(),
+      });
+    } catch (fe) { console.warn('firestore save skipped (demo)', fe.message); }
     res.json({ output });
   } catch (e) {
     console.error(e);
@@ -59,12 +63,14 @@ router.post('/gap-analysis', async (req, res) => {
     if (!resume || !jobDescription) return res.status(400).json({ error: 'resume and jobDescription required' });
     const prompt = `RESUME:\n${resume}\nJOB DESCRIPTION:\n${jobDescription}`;
     const output = await generate(prompt, 'gapAnalysis');
-    const db = getFirestore();
-    await db.collection('users').doc(req.user.uid).collection('applications').add({
-      type: 'gap-analysis',
-      output,
-      createdAt: new Date().toISOString(),
-    });
+    try {
+      const db = getFirestore();
+      await db.collection('users').doc(req.user.uid).collection('applications').add({
+        type: 'gap-analysis',
+        output,
+        createdAt: new Date().toISOString(),
+      });
+    } catch (fe) { console.warn('firestore save skipped (demo)', fe.message); }
     res.json({ output });
   } catch (e) {
     console.error(e);

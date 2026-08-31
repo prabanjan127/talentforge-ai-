@@ -11,7 +11,20 @@ const firebaseConfig = {
   appId: import.meta.env.VITE_FIREBASE_APP_ID,
 };
 
-const app = initializeApp(firebaseConfig);
-export const auth = getAuth(app);
-export const googleProvider = new GoogleAuthProvider();
-export const db = getFirestore(app);
+export const isDemoMode = !firebaseConfig.apiKey || firebaseConfig.apiKey === "demo" || firebaseConfig.apiKey.includes("your_");
+
+let app = null;
+let auth = null;
+let db = null;
+let googleProvider = null;
+
+if (!isDemoMode) {
+  app = initializeApp(firebaseConfig);
+  auth = getAuth(app);
+  googleProvider = new GoogleAuthProvider();
+  db = getFirestore(app);
+} else {
+  console.warn("[TalentForge] Demo mode: Firebase not configured. Using mock auth.");
+}
+
+export { app, auth, googleProvider, db };

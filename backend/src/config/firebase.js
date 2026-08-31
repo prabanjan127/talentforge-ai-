@@ -1,4 +1,6 @@
 const admin = require('firebase-admin');
+const { getFirestore: getFirestoreAdmin } = require('firebase-admin/firestore');
+const { getAuth: getAuthAdmin } = require('firebase-admin/auth');
 
 let initialized = false;
 
@@ -10,7 +12,6 @@ function initFirebase() {
   } else if (process.env.GOOGLE_APPLICATION_CREDENTIALS) {
     admin.initializeApp();
   } else {
-    // For local dev without credentials - initialize with projectId only (will fail on verify, but allows server to start)
     const projectId = process.env.FIREBASE_PROJECT_ID || 'talentforge-demo';
     admin.initializeApp({ projectId });
     console.warn('Firebase Admin initialized without service account - auth verification will fail until FIREBASE_SERVICE_ACCOUNT is set');
@@ -20,13 +21,14 @@ function initFirebase() {
 }
 
 function getFirestore() {
+  if (process.env.DEMO_MODE === 'true') throw new Error('Firestore disabled in DEMO_MODE');
   initFirebase();
-  return admin.firestore();
+  return getFirestoreAdmin();
 }
 
 function getAuth() {
   initFirebase();
-  return admin.auth();
+  return getAuthAdmin();
 }
 
 module.exports = { initFirebase, getFirestore, getAuth, admin };
